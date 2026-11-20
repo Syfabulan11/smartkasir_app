@@ -1,15 +1,18 @@
-// lib/models/produk.dart
+// Blueprint / Struktur Data (Model) entitas produk kasir ritel SmartKasir
 class Produk {
-  final int? id; // Nullable: ID dibuat otomatis oleh SQLite
-  final String kodeProduk;
-  final String nama;
-  final String kategori;
-  final double hargaBeli; // Harga modal
-  final double hargaJual; // Harga jual ke konsumen
-  final int stok;
-  final String gambarUrl;
-  final int diskonPersen;
+  // --- DEKLARASI VARIABEL ATRIBUT MODEL ---
+  final int? id; // Deklarasi variabel ID produk (Nullable '?' karena ID otomatis di-generate oleh SQLite via AUTOINCREMENT)
+  final String kodeProduk; // Deklarasi variabel kode unik produk / SKU / Barcode kasir (Tipe: String)
+  final String nama; // Deklarasi variabel nama barang dagangan (Tipe: String)
+  final String kategori; // Deklarasi variabel kelompok produk: Makanan / Minuman / Snack (Tipe: String)
+  final double
+  hargaBeli; // Deklarasi variabel harga beli modal / HPP (Tipe: Double)
+  final double hargaJual; // Deklarasi variabel harga jual kasir kepada konsumen (Tipe: Double)
+  final int stok; // Deklarasi variabel sisa kuantitas fisik barang di toko (Tipe: Integer)
+  final String gambarUrl; // Deklarasi variabel URL foto atau path lokal gambar produk (Tipe: String)
+  final int diskonPersen; // Deklarasi variabel persentase promo diskon kasir (Tipe: Integer, default 0)
 
+  // Konstruktor konstan dengan parameter wajib (required) dan opsional (default)
   const Produk({
     this.id,
     required this.kodeProduk,
@@ -22,95 +25,114 @@ class Produk {
     this.diskonPersen = 0,
   });
 
-  // Dart object -> Map untuk disimpan ke SQLite
+  // --- METODE SERIALISASI (DART OBJECT -> SQLITE ROW MAP) ---
+  // Mengonversi objek class Produk menjadi struktur Map<String, dynamic> untuk disimpan ke tabel SQLite
   Map<String, dynamic> toMap() {
     return {
-      'id': id,
-      'kode_produk': kodeProduk,
-      'nama_produk': nama,
-      'kategori': kategori,
-      'harga_beli': hargaBeli,
-      'harga_jual': hargaJual,
-      'stok': stok,
-      'gambar_path': gambarUrl,
-      'diskon_persen': diskonPersen,
-      'created_at': DateTime.now().toIso8601String(),
+      'id': id, // Nilai kolom id (primary key)
+      'kode_produk': kodeProduk, // Nilai kolom kode SKU produk
+      'nama_produk': nama, // Nilai kolom nama barang
+      'kategori': kategori, // Nilai kolom kategori produk
+      'harga_beli': hargaBeli, // Nilai kolom HPP / modal usaha
+      'harga_jual': hargaJual, // Nilai kolom harga jual ritel
+      'stok': stok, // Nilai kolom jumlah stok fisik barang
+      'gambar_path': gambarUrl, // Nilai kolom path berkas atau URL gambar
+      'diskon_persen': diskonPersen, // Nilai kolom diskon promo
+      'created_at': DateTime.now()
+          .toIso8601String(), // Nilai kolom stempel waktu ISO 8601
     };
   }
 
-  // Map hasil query SQLite -> Dart object
+  // --- METODE DESERIALISASI (SQLITE ROW MAP -> DART OBJECT) ---
+  // Membaca baris data (Map) hasil kueri SELECT dari tabel SQLite dan mengubahnya kembali menjadi objek Produk
   factory Produk.fromMap(Map<String, dynamic> map) {
     return Produk(
-      id: map['id'] as int?,
-      kodeProduk: map['kode_produk'] as String,
-      nama: map['nama_produk'] as String,
-      kategori: map['kategori'] as String,
-      hargaBeli: (map['harga_beli'] as num).toDouble(),
-      hargaJual: (map['harga_jual'] as num).toDouble(),
-      stok: map['stok'] as int,
-      gambarUrl: map['gambar_path'] as String? ?? '',
-      diskonPersen: map['diskon_persen'] as int? ?? 0,
+      id: map['id'] as int?, // Parsing kolom id sebagai integer nullable
+      kodeProduk:
+          map['kode_produk']
+              as String, // Parsing kolom kode_produk sebagai String
+      nama:
+          map['nama_produk']
+              as String, // Parsing kolom nama_produk sebagai String
+      kategori:
+          map['kategori'] as String, // Parsing kolom kategori sebagai String
+      hargaBeli: (map['harga_beli'] as num)
+          .toDouble(), // Konversi aman num ke double untuk harga beli
+      hargaJual: (map['harga_jual'] as num)
+          .toDouble(), // Konversi aman num ke double untuk harga jual
+      stok: map['stok'] as int, // Parsing kolom stok sebagai integer
+      gambarUrl:
+          map['gambar_path'] as String? ??
+          '', // Menggunakan string kosong jika path bernilai null
+      diskonPersen:
+          map['diskon_persen'] as int? ??
+          0, // Menggunakan nilai 0 jika kolom diskon bernilai null
     );
   }
 }
 
-// Data awal yang dimasukkan saat database pertama kali dibuat
+// --- DATA SEEDING AWAL PRODUK BAWAAN SMARTKASIR ---
+// Daftar 6 produk awal ritel untuk mengisi database SQLite saat pertama kali dibuat
 final List<Produk> produkAwalSQLite = [
   const Produk(
     kodeProduk: 'PRD-001',
-    nama: 'Peach Americano',
+    nama: 'Kopi Susu Gula Aren 250ml',
     kategori: 'Minuman',
-    hargaBeli: 15000,
-    hargaJual: 29000,
-    stok: 111,
-    gambarUrl: 'https://tse4.mm.bing.net/th/id/OIP.fpohh6VPFO4nErK6wB4G-AHaE7?r=0&rs=1&pid=ImgDetMain&o=7&rm=3',
-    diskonPersen: 20,
+    hargaBeli: 10000,
+    hargaJual: 18000,
+    stok: 24,
+    gambarUrl:
+        'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=500',
   ),
   const Produk(
     kodeProduk: 'PRD-002',
-    nama: 'Martabak Keju',
+    nama: 'Roti Bakar Cokelat Keju',
     kategori: 'Makanan',
-    hargaBeli: 12000,
-    hargaJual: 20000,
-    stok: 11,
-    gambarUrl: 'https://3.bp.blogspot.com/-vhK8P3Ns4cE/VRy0yudd73I/AAAAAAAADhI/A412vZW0ab4/s1600/Martabak-Manis-Keju.jpg',
+    hargaBeli: 8000,
+    hargaJual: 15000,
+    stok: 5,
+    gambarUrl:
+        'https://images.unsplash.com/photo-1584776296944-ab6fb57b0bdd?w=500',
   ),
   const Produk(
     kodeProduk: 'PRD-003',
-    nama: 'Kopi Susu Oatside',
+    nama: 'Matcha Latte Ice',
     kategori: 'Minuman',
     hargaBeli: 12000,
     hargaJual: 22000,
     stok: 0,
-    gambarUrl: 'https://tse4.mm.bing.net/th/id/OIP.AqPq5BiztzlkTGBDA82_vwHaGI?r=0&w=1024&h=847&rs=1&pid=ImgDetMain&o=7&rm=3',
+    gambarUrl:
+        'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500',
   ),
   const Produk(
     kodeProduk: 'PRD-004',
-    nama: 'Kwetiau Goreng',
+    nama: 'Nasi Goreng Banjar Spesial',
     kategori: 'Makanan',
     hargaBeli: 15000,
     hargaJual: 25000,
     stok: 12,
-    gambarUrl: 'https://cdn-brilio-net.akamaized.net/news/2020/07/24/188874/1275272-1000xauto-resep-kwetiau-paling-enak.jpg',
+    gambarUrl:
+        'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=500',
     diskonPersen: 10,
   ),
   const Produk(
     kodeProduk: 'PRD-005',
-    nama: 'Siomay Special',
+    nama: 'Keripik Singkong Pedas Manis',
     kategori: 'Snack',
-    hargaBeli: 11000,
-    hargaJual: 20000,
-    stok: 18,
-    gambarUrl: 'https://assets.promediateknologi.id/crop/0x0:0x0/1200x0/webp/photo/2022/10/28/1567784659.jpg',
+    hargaBeli: 6000,
+    hargaJual: 12000,
+    stok: 30,
+    gambarUrl:
+        'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=500',
   ),
   const Produk(
     kodeProduk: 'PRD-006',
-    nama: 'Air Mineral Botol 600ml',
-    kategori: 'Minuman',
-    hargaBeli: 3000,
-    hargaJual: 5000,
-    stok: 40,
+    nama: 'Pisang Goreng Pasir Crispy',
+    kategori: 'Snack',
+    hargaBeli: 7000,
+    hargaJual: 14000,
+    stok: 8,
     gambarUrl:
-        'https://images.unsplash.com/photo-1523362628745-0c100150b504?w=300',
+        'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500',
   ),
 ];

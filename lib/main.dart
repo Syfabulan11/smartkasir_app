@@ -1,12 +1,15 @@
+// Mengimpor pustaka antarmuka Material Design utama dari framework Flutter
 import 'package:flutter/material.dart';
 
-// [PERUBAHAN TAHAP 7.5]: impor Splash Screen (menggantikan impor main_navigation_page)
+// [PERUBAHAN TAHAP 7.5]: Tambahkan impor halaman Splash Screen
 import 'pages/splash_screen_page.dart';
 
+// Fungsi utama (entry point) aplikasi
 void main() {
   runApp(const SmartKasirApp());
 }
 
+// Deklarasi kelas root aplikasi turunan StatelessWidget
 class SmartKasirApp extends StatelessWidget {
   const SmartKasirApp({super.key});
 
@@ -18,17 +21,22 @@ class SmartKasirApp extends StatelessWidget {
       theme: ThemeData(
         useMaterial3: true,
         colorScheme: ColorScheme.fromSeed(
-          seedColor: const Color.fromARGB(255, 100, 50, 78),
+          seedColor: const Color.fromARGB(
+            255,
+            174,
+            41,
+            127,
+          ), // Biru Navy Profesional Bisnis
           brightness: Brightness.light,
         ),
         appBarTheme: const AppBarTheme(
           centerTitle: true,
           elevation: 2,
-          backgroundColor: Color.fromARGB(255, 252, 150, 211),
-          foregroundColor: Color.fromARGB(255, 254, 252, 254),
+          backgroundColor: Color.fromARGB(255, 228, 157, 225),
+          foregroundColor: Colors.white,
         ),
       ),
-      // [PERUBAHAN TAHAP 7.5]: aplikasi dibuka pertama kali lewat SplashScreenPage
+      // [PERUBAHAN TAHAP 7.5]: Titik awal aplikasi dibuka pertama kali melalui SplashScreenPage()
       home: const SplashScreenPage(),
     );
   }
