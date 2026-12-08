@@ -4,6 +4,7 @@ import 'package:intl/intl.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../helpers/database_helper.dart';
+import '../helpers/thermal_receipt_helper.dart'; // [BARU MINGGU 15]
 import '../models/produk.dart';
 import '../models/pelanggan.dart';
 import '../models/cart_item.dart';
@@ -65,7 +66,6 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
   Future<void> _muatSesiKasirDanPelanggan() async {
     final prefs = await SharedPreferences.getInstance();
     final pelangganList = await DatabaseHelper.instance.getAllPelanggan();
-    if (!mounted) return;
     setState(() {
       _activeCashierId = prefs.getInt('id_kasir_aktif') ?? 1;
       _activeCashierName = prefs.getString('nama_kasir_aktif') ?? 'Ahmad Kasir';
@@ -106,7 +106,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
           ScaffoldMessenger.of(context).showSnackBar(
             SnackBar(
               content: Text(
-                'Stok tidak mencukupi! Maksimal ${produk.nama} adalah ${produk.stok}',
+                'Maksimal kuantiti ${produk.nama} mencapai sisa stok (${produk.stok})',
               ),
               backgroundColor: Colors.orange.shade800,
               duration: const Duration(seconds: 1),
@@ -387,6 +387,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                     child: Text('Terjadi kesalahan: ${snapshot.error}'),
                   );
                 }
+
                 final produkList = snapshot.data ?? [];
                 if (produkList.isEmpty) {
                   return const Center(child: Text('Katalog barang kosong'));
@@ -598,7 +599,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
     );
   }
 
-  // Menampilkan Bottom Sheet Rincian Keranjang Belanja
+  // Menampilkan Bottom Sheet Rincian Keranjang Belanja & Form Pembayaran
   void _tampilkanLembarKeranjang() {
     showModalBottomSheet(
       context: context,
@@ -658,7 +659,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                       child: ListView.separated(
                         shrinkWrap: true,
                         itemCount: _cart.values.length,
-                        separatorBuilder: (_, __) => const Divider(height: 1),
+                        separatorBuilder: (_, _) => const Divider(height: 1),
                         itemBuilder: (context, index) {
                           final item = _cart.values.elementAt(index);
                           return Padding(
@@ -706,6 +707,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                       onPressed: () {
                                         _kurangiDariCart(item.produk.id!);
                                         setModalState(() {});
+                                        setState(() {});
                                         if (_cart.isEmpty) {
                                           Navigator.pop(context);
                                         }
@@ -726,6 +728,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                       onPressed: () {
                                         _tambahKeCart(item.produk);
                                         setModalState(() {});
+                                        setState(() {});
                                       },
                                     ),
                                     IconButton(
@@ -738,6 +741,7 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
                                       onPressed: () {
                                         _hapusItemCart(item.produk.id!);
                                         setModalState(() {});
+                                        setState(() {});
                                         if (_cart.isEmpty) {
                                           Navigator.pop(context);
                                         }
@@ -1051,12 +1055,14 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
         nominalKembali: kembali,
         metodePembayaran: metode,
         statusTransaksi: 'SELESAI',
+        namaKaryawan: _activeCashierName,
+        namaPelanggan: _pelangganTerpilih?.namaPelanggan ?? 'Pelanggan Umum',
       );
 
       // Buat list Detail Transaksi
       final details = _cart.values.map((item) {
         return DetailTransaksi(
-          idTransaksi: 0, // Diisi otomatis oleh DatabaseHelper.simpanTransaksi
+          idTransaksi: 0, // Akan diisi otomatis oleh DatabaseHelper.instance.simpanTransaksi
           idProduk: item.produk.id!,
           namaProduk: item.produk.nama,
           hargaSatuan: item.produk.hargaJual,
@@ -1130,6 +1136,22 @@ class _TransaksiPosPageState extends State<TransaksiPosPage> {
               ],
             ),
             actions: [
+              // [BARU MINGGU 15]: Tombol Preview & Cetak Struk Thermal 58mm (ESC/POS)
+              OutlinedButton.icon(
+                icon: const Icon(Icons.print_outlined, size: 18),
+                label: const Text('Struk Thermal 58mm'),
+                style: OutlinedButton.styleFrom(
+                  foregroundColor: const Color(0xFF1E3A8A),
+                  side: const BorderSide(color: Color(0xFF1E3A8A)),
+                ),
+                onPressed: () {
+                  ThermalReceiptHelper.showThermalPreviewDialog(
+                    context,
+                    transaksi: trx,
+                    details: details,
+                  );
+                },
+              ),
               ElevatedButton(
                 style: ElevatedButton.styleFrom(
                   backgroundColor: const Color(0xFF1E3A8A),

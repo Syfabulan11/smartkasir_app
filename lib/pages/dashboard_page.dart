@@ -5,6 +5,7 @@ import '../models/produk.dart';
 import '../helpers/database_helper.dart';
 import 'form_produk_page.dart';
 import 'kelola_pelanggan_page.dart';
+import '../helpers/thermal_receipt_helper.dart';
 
 class DashboardPage extends StatefulWidget {
   const DashboardPage({super.key});
@@ -161,20 +162,10 @@ class _DashboardPageState extends State<DashboardPage> {
             borderRadius: const BorderRadius.vertical(top: Radius.circular(12)),
             child: Stack(
               children: [
-                Image.network(
+                ThermalReceiptHelper.buildProductImage(
                   item.gambarUrl,
                   height: 105,
                   width: double.infinity,
-                  fit: BoxFit.cover,
-                  errorBuilder: (context, error, stackTrace) => Container(
-                    height: 105,
-                    color: Colors.grey.shade200,
-                    child: const Icon(
-                      Icons.fastfood,
-                      size: 36,
-                      color: Colors.grey,
-                    ),
-                  ),
                 ),
                 if (item.diskonPersen > 0)
                   Positioned(

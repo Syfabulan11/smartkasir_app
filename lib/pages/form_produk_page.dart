@@ -2,6 +2,12 @@ import 'package:flutter/material.dart';
 
 import '../models/produk.dart';
 
+import 'dart:convert';
+
+import 'package:image_picker/image_picker.dart';
+
+import '../helpers/thermal_receipt_helper.dart';
+
 class FormProdukPage extends StatefulWidget {
   final Produk? produk;
 
@@ -23,6 +29,9 @@ class _FormProdukPageState extends State<FormProdukPage> {
   late TextEditingController diskonController;
 
   String kategori = 'Minuman';
+
+  // [BARU MINGGU 15]: Instance ImagePicker untuk kamera & galeri
+  final ImagePicker _imagePicker = ImagePicker();
 
   final List<String> daftarKategori = [
     'Minuman',
@@ -64,6 +73,41 @@ class _FormProdukPageState extends State<FormProdukPage> {
       if (!daftarKategori.contains(kategori)) {
         daftarKategori.add(kategori);
       }
+    }
+  }
+
+  // [BARU MINGGU 15]: Mengambil foto produk dari Kamera atau Galeri
+  Future<void> ambilFotoProduk(ImageSource source) async {
+    try {
+      final XFile? pickedFile = await _imagePicker.pickImage(
+        source: source,
+        maxWidth: 480,
+        maxHeight: 480,
+        imageQuality: 75,
+      );
+      if (pickedFile == null) return;
+
+      final bytes = await pickedFile.readAsBytes();
+      final b64Str = base64Encode(bytes);
+      setState(() {
+        gambarController.text = 'data:image/jpeg;base64,$b64Str';
+      });
+
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(
+          content: Text('Foto produk berhasil diambil dan dikompresi!'),
+          behavior: SnackBarBehavior.floating,
+        ),
+      );
+    } catch (e) {
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(
+          content: Text('Gagal mengambil foto: $e'),
+          backgroundColor: Colors.red,
+        ),
+      );
     }
   }
 
@@ -313,12 +357,56 @@ class _FormProdukPageState extends State<FormProdukPage> {
                       },
                     ),
 
-                    buildTextField(
-                      label: 'URL Gambar Produk',
-                      controller: gambarController,
-                      icon: Icons.image_outlined,
-                      hint: 'https://contoh.com/gambar.jpg',
+                    // [BARU MINGGU 15]: KARTU PREVIEW & PENGAMBILAN FOTO PRODUK
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 8),
+                      child: Text(
+                        'Foto Produk (Kamera / Galeri)',
+                        style: TextStyle(fontWeight: FontWeight.w600),
+                      ),
                     ),
+                    ClipRRect(
+                      borderRadius: BorderRadius.circular(12),
+                      child: ThermalReceiptHelper.buildProductImage(
+                        gambarController.text,
+                        height: 160,
+                        width: double.infinity,
+                      ),
+                    ),
+                    const SizedBox(height: 10),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: OutlinedButton.icon(
+                            icon: const Icon(Icons.photo_camera, size: 18),
+                            label: const Text('Kamera'),
+                            style: OutlinedButton.styleFrom(
+                              foregroundColor: const Color(0xFF1ABC9C),
+                              side: const BorderSide(color: Color(0xFF1ABC9C)),
+                            ),
+                            onPressed: () =>
+                                ambilFotoProduk(ImageSource.camera),
+                          ),
+                        ),
+                        const SizedBox(width: 10),
+                        Expanded(
+                          child: ElevatedButton.icon(
+                            icon: const Icon(
+                              Icons.photo_library_outlined,
+                              size: 18,
+                            ),
+                            label: const Text('Galeri Foto'),
+                            style: ElevatedButton.styleFrom(
+                              backgroundColor: const Color(0xFF1ABC9C),
+                              foregroundColor: Colors.white,
+                            ),
+                            onPressed: () =>
+                                ambilFotoProduk(ImageSource.gallery),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
 
                     buildTextField(
                       label: 'Diskon (%)',
